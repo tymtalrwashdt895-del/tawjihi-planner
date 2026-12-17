@@ -5,37 +5,204 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مخطط التوجيهي الذكي - الأردن</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #fff5f8;
-      --surface: #ffffff;
-      --surface-alt: #ffeaf1;
-      --text: #2a1822;
-      --muted: #7a5869;
-      --primary: #d81b60;
-      --primary-soft: #fce4ec;
-      --primary-dark: #ad1457;
-      --accent: #ff77a9;
-      --border: #f8bbd0;
-      --success: #16a34a;
-      --success-bg: #dcfce7;
-      --shadow: 0 10px 28px rgba(216, 27, 96, 0.08);
-      --radius: 18px;
+      --bg: #fff5f8; --surface: #ffffff; --text: #2a1822;
+      --muted: #7a5869; --primary: #d81b60; --soft: #fce4ec; --border: #f8bbd0;
+    }
+    body[data-theme="boys"] {
+      --bg: #f2f7ff; --surface: #ffffff; --text: #132238;
+      --muted: #52698a; --primary: #1d63ed; --soft: #dbeafe; --border: #bfdbfe;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 18px; }
+    .box { max-width: 620px; margin: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 1.25rem; }
+    p.sub { margin: 6px 0 16px; color: var(--muted); font-size: 0.92rem; }
+    .card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 16px; }
+    .pomo-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .mode-pills { display: flex; gap: 6px; }
+    .pill { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font-size: 0.85rem; cursor: pointer; font-weight: 600; }
+    .pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .clock { text-align: center; font-size: 2.3rem; font-weight: 800; letter-spacing: 2px; margin: 8px 0 12px; color: var(--primary); }
+    .pomo-btns { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    button { cursor: pointer; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600; }
+    .theme-btn { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .add-btn { background: var(--primary); color: #fff; }
+    .sec-btn { background: var(--soft); color: var(--text); }
+    .row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    input, select { flex: 1; min-width: 120px; padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); }
+    .done { text-decoration: line-through; opacity: 0.6; }
+    .del { background: transparent; color: #c62828; padding: 4px 8px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div class="top">
+      <h1>مخطط التوجيهي الذكي - الأردن</h1>
+      <button class="theme-btn" id="themeBtn">تبديل الثيم</button>
+    </div>
+    <p class="sub">نظّمي وقتك ومهامك الدراسية للتوجيهي بتركيز وسهولة.</p>
+
+    <div class="card">
+      <div class="pomo-head">
+        <strong>مؤقت Pomodoro</strong>
+        <div class="mode-pills">
+          <button class="pill active" id="focusMode">تركيز (25د)</button>
+          <button class="pill" id="breakMode">استراحة (5د)</button>
+        </div>
+      </div>
+      <div class="clock" id="clock">25:00</div>
+      <div class="pomo-btns">
+        <button class="add-btn" id="startPauseBtn">ابدأ</button>
+        <button class="sec-btn" id="resetBtn">إعادة ضبط</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <select id="subj">
+        <option value="عربي تخصص">عربي تخصص</option>
+        <option value="إنجليزي">إنجليزي</option>
+        <option value="رياضيات">رياضيات</option>
+        <option value="تاريخ الأردن">تاريخ الأردن</option>
+        <option value="تربية إسلامية">تربية إسلامية</option>
+        <option value="مادة اختيارية">مادة اختيارية</option>
+      </select>
+      <input id="task" type="text" placeholder="اكتبي الدرس أو المهمة..." />
+      <button class="add-btn" id="addBtn">إضافة</button>
+    </div>
+
+    <ul id="list"></ul>
+  </div>
+
+  <script>
+    const themeBtn = document.getElementById("themeBtn");
+    const addBtn = document.getElementById("addBtn");
+    const subjEl = document.getElementById("subj");
+    const taskEl = document.getElementById("task");
+    const listEl = document.getElementById("list");
+
+    const focusModeBtn = document.getElementById("focusMode");
+    const breakModeBtn = document.getElementById("breakMode");
+    const clockEl = document.getElementById("clock");
+    const startPauseBtn = document.getElementById("startPauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    let theme = localStorage.getItem("tawjihi_theme") || "girls";
+    let tasks = JSON.parse(localStorage.getItem("tawjihi_tasks") || "[]");
+
+    const DURATIONS = { focus: 25 * 60, break: 5 * 60 };
+    let mode = "focus";
+    let remaining = DURATIONS.focus;
+    let timerId = null;
+
+    function applyTheme() {
+      document.body.setAttribute("data-theme", theme);
+      themeBtn.textContent = theme === "girls" ? "ثيم الشباب" : "ثيم البنات";
+      localStorage.setItem("tawjihi_theme", theme);
     }
 
-    body[data-theme="boys"] {
-      --bg: #f2f7ff;
-      --surface: #ffffff;
-      --surface-alt: #e6f0ff;
-      --text: #132238;
-      --muted: #52698a;
-      --primary: #1d63ed;
-      --primary-soft: #dbeafe;
-      --primary-dark: #1447b0;
-      --accent: #4f8cff;
-      --border: #bfdbfe;
-      --success: #15803d;
-      --success-bg: #dcfce7;
+    function beep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        osc.connect(ctx.destination);
+        osc.start();
+        setTimeout(() => { osc.stop(); ctx.close(); }, 350);
+      } catch (e) {}
+    }
+
+    function updateClock() {
+      const m = String(Math.floor(remaining / 60)).padStart(2, "0");
+      const s = String(remaining % 60).padStart(2, "0");
+      clockEl.textContent = `${m}:${s}`;
+    }
+
+    function setMode(newMode) {
+      clearInterval(timerId);
+      timerId = null;
+      startPauseBtn.textContent = "ابدأ";
+      mode = newMode;
+      remaining = DURATIONS[mode];
+      focusModeBtn.classList.toggle("active", mode === "focus");
+      breakModeBtn.classList.toggle("active", mode === "break");
+      updateClock();
+    }
+
+    startPauseBtn.onclick = () => {
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+        startPauseBtn.textContent = "استئناف";
+        return;
+      }
+      startPauseBtn.textContent = "إيقاف مؤقت";
+      timerId = setInterval(() => {
+        remaining--;
+        updateClock();
+        if (remaining <= 0) {
+          beep();
+          setMode(mode === "focus" ? "break" : "focus");
+        }
+      }, 1000);
+    };
+
+    resetBtn.onclick = () => setMode(mode);
+    focusModeBtn.onclick = () => setMode("focus");
+    breakModeBtn.onclick = () => setMode("break");
+
+    function render() {
+      listEl.innerHTML = "";
+      tasks.forEach((t, i) => {
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        span.textContent = `[${t.subj}] ${t.title}`;
+        if (t.done) span.classList.add("done");
+        span.style.cursor = "pointer";
+        span.onclick = () => {
+          tasks[i].done = !tasks[i].done;
+          save();
+        };
+
+        const del = document.createElement("button");
+        del.textContent = "حذف";
+        del.className = "del";
+        del.onclick = () => {
+          tasks.splice(i, 1);
+          save();
+        };
+
+        li.append(span, del);
+        listEl.appendChild(li);
+      });
+    }
+
+    function save() {
+      localStorage.setItem("tawjihi_tasks", JSON.stringify(tasks));
+      render();
+    }
+
+    themeBtn.onclick = () => {
+      theme = theme === "girls" ? "boys" : "girls";
+      applyTheme();
+    };
+
+    addBtn.onclick = () => {
+      const title = taskEl.value.trim();
+      if (!title) return;
+      tasks.unshift({ subj: subjEl.value, title, done: false });
+      taskEl.value = "";
+      save();
+    };
+
+    applyTheme();
+    updateClock();
+    render();
+  </script>
+</body>
+</html>
